@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Miraç TV</title>
+<style>
+:root{--blue:#159cff;--cyan:#7ceaff;--white:#f4f8ff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020713;color:var(--white);font-family:Arial,Helvetica,sans-serif}
+body{background:radial-gradient(ellipse at 50% 70%,#06265a 0%,#03132e 38%,#01040d 78%)}
+.wave{position:absolute;inset:0;pointer-events:none;opacity:.9;background:
+radial-gradient(ellipse at 20% 48%,transparent 34%,rgba(0,115,255,.12) 35%,transparent 49%),
+linear-gradient(165deg,transparent 38%,rgba(0,132,255,.10) 42%,rgba(42,190,255,.7) 43%,rgba(0,92,255,.18) 44%,transparent 52%),
+linear-gradient(12deg,transparent 43%,rgba(0,108,255,.12) 47%,rgba(0,175,255,.6) 48%,rgba(0,70,255,.12) 49%,transparent 57%);
+filter:drop-shadow(0 0 12px #008cff);animation:drift 12s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateX(-1.5%) scale(1)}to{transform:translateX(1.5%) scale(1.03)}}
+header{position:absolute;top:4%;left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.brand{font-size:clamp(25px,3.2vw,48px);font-weight:800;font-style:italic;letter-spacing:-2px}.brand span{color:#168fff}.sub{font-size:clamp(11px,1.2vw,17px);margin-left:8px;color:#b9d7ff}
+.status{font-size:clamp(12px,1.35vw,20px);color:#d9e9ff;letter-spacing:.3px}
+.categories{position:absolute;top:19%;left:7%;right:7%;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.cat{width:13%;text-align:center;color:#d9e8ff;font-size:clamp(12px,1.35vw,20px);padding:12px 4px;border:2px solid transparent;border-radius:17px;opacity:.88}
+.cat .ico{font-size:clamp(30px,4vw,58px);display:block;margin-bottom:8px;text-shadow:0 0 15px #59baff}
+.cat.active{border-color:#168fff;box-shadow:0 0 12px #008cff, inset 0 0 18px #073a70;background:rgba(0,99,210,.13);opacity:1;transform:scale(1.08)}
+.content{position:absolute;left:38%;top:43%;width:25%;z-index:3}
+.app{display:flex;align-items:center;gap:18px;padding:12px 16px;font-size:clamp(14px,1.55vw,23px);border:1px solid transparent;border-radius:13px;background:rgba(0,8,24,.35);min-height:55px}
+.app .logo{width:42px;text-align:center;font-weight:bold;font-size:clamp(22px,2.5vw,36px)}
+.app.selected{border:2px solid #168fff;box-shadow:0 0 14px #008cff, inset 0 0 18px rgba(0,128,255,.2);background:rgba(0,75,160,.35);transform:scale(1.025)}
+.arrow{margin-left:auto;color:#79dfff;font-size:28px}
+.info{position:absolute;right:5%;top:49%;width:20%;padding:22px;border:1px solid rgba(38,157,255,.85);border-radius:20px;background:rgba(0,8,24,.62);box-shadow:0 0 20px rgba(0,115,255,.15);z-index:2}
+.clock{font-size:clamp(30px,4vw,58px);font-weight:300;font-style:italic;text-align:center}.date{text-align:center;font-size:clamp(11px,1.25vw,18px);color:#b9d7ff;padding-bottom:14px;border-bottom:1px solid #1769a8}
+.infoRow{display:flex;gap:14px;align-items:center;padding-top:15px;font-size:clamp(12px,1.25vw,18px)}.infoIcon{font-size:27px;color:#4bbaff}
+.tagline{position:absolute;left:7%;bottom:23%;font-size:clamp(22px,3vw,44px);font-style:italic;color:#e5f4ff;text-shadow:0 0 20px #008cff}
+.tagline span{color:#168fff}
+footer{position:absolute;bottom:3%;left:4%;right:4%;height:8%;border-top:1px solid rgba(38,157,255,.6);display:flex;align-items:center;gap:3%;font-size:clamp(11px,1.3vw,19px);z-index:4;color:#e7f4ff}
+.key{display:flex;align-items:center;gap:8px;white-space:nowrap}.symbol{font-size:clamp(18px,2vw,29px);color:#50baff}
+.toast{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);padding:12px 20px;background:#092b50;border:1px solid #2aa7ff;border-radius:12px;display:none;z-index:10}
+.keyboard{display:none;position:absolute;inset:12%;z-index:20;background:rgba(0,8,22,.97);border:2px solid #168fff;border-radius:20px;padding:24px;box-shadow:0 0 30px #007bff}
+.keyboard input{width:100%;padding:14px;background:#061a35;border:1px solid #168fff;border-radius:8px;color:white;font-size:22px;margin-bottom:18px}
+.keys{display:grid;grid-template-columns:repeat(10,1fr);gap:7px}.keys button{background:#0a2b50;color:white;border:1px solid #1c83d5;border-radius:8px;padding:12px 2px;font-size:17px}.keys button.sel{background:#087ee5;box-shadow:0 0 12px #20baff}
+@media(max-aspect-ratio:4/3){.info{right:3%;width:25%}.content{left:34%;width:31%}.tagline{left:4%}}
+</style></head>
+<body>
+<div class="wave"></div>
+<header><div><div class="brand">Miraç <span>TV</span></div><div class="sub">ANDROID TV BOX</div></div><div class="status">◉ Wi-Fi　ᛒ Bluetooth　│　<span id="topdate"></span>　<span id="toptime"></span></div></header>
+<nav class="categories" id="cats">
+ <div class="cat active"><span class="ico">⌂</span>Ana Menü</div><div class="cat"><span class="ico">▣</span>Video</div><div class="cat"><span class="ico">♫</span>Müzik</div><div class="cat"><span class="ico">▦</span>Uygulamalar</div><div class="cat"><span class="ico">▧</span>Fotoğraflar</div><div class="cat"><span class="ico">🎮</span>Oyunlar</div><div class="cat"><span class="ico">⚙</span>Ayarlar</div>
+</nav>
+<div class="content" id="apps">
+ <div class="app selected" data-pkg="com.google.android.youtube"><span class="logo" style="color:#ff3030">▶</span>YouTube<span class="arrow">›</span></div>
+ <div class="app" data-pkg="com.netflix.mediaclient"><span class="logo" style="color:#e50914">N</span>Netflix</div>
+ <div class="app" data-pkg="com.amazon.avod.thirdpartyclient"><span class="logo" style="color:#42baff">prime</span>Prime Video</div>
+ <div class="app" data-pkg="com.disney.disneyplus"><span class="logo" style="color:#9b8cff">D+</span>Disney+</div>
+ <div class="app" data-pkg="com.android.vending"><span class="logo" style="color:#43d5a0">▶</span>Google Play Store</div>
+ <div class="app" data-pkg=""><span class="logo">▦</span>Diğer Uygulamalar</div>
+</div>
+<div class="info"><div class="clock" id="clock">--:--</div><div class="date" id="date">Tarih yükleniyor</div><div class="infoRow"><span class="infoIcon">ᛒ</span><span>Bluetooth<br><small>Kol bağlantısı hazır</small></span></div><div class="infoRow"><span class="infoIcon">◉</span><span>Wi-Fi<br><small>Telefon bağlantısı</small></span></div></div>
+<div class="tagline">Miraç <span>TV</span><br><small style="font-size:.48em">Eğlence şimdi başlıyor.</small></div>
+<footer><div class="key"><span class="symbol">✥</span> Seçim</div><div class="key"><span class="symbol">ⓧ</span> Onayla</div><div class="key"><span class="symbol" style="color:#ff5369">◯</span> Geri</div><div class="key"><span class="symbol" style="color:#47d99a">△</span> Ana Menü</div><div class="key"><span class="symbol" style="color:#c17cff">□</span> Ara</div></footer>
+<div class="toast" id="toast"></div>
+<div class="keyboard" id="keyboard"><input id="searchbox" placeholder="Ara veya yaz..." readonly><div class="keys" id="keys"></div><p>Yön tuşları: seçim　 X: yaz　 O: kapat</p></div>
+<script>
+const apps=[...document.querySelectorAll('.app')], cats=[...document.querySelectorAll('.cat')];
+let ai=0,ci=0,keyboardOpen=false,ki=0;
+function selectApp(){apps.forEach((a,i)=>a.classList.toggle('selected',i===ai))}
+function selectCat(){cats.forEach((a,i)=>a.classList.toggle('active',i===ci))}
+function launch(){const p=apps[ai].dataset.pkg;if(p){AndroidTV.launchApp(p)}else toast('Diğer uygulamalar menüsü sonraki sürümde.')}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2200)}
+const chars='1234567890QWERTYUIOPASDFGHJKLZXCVBNM'.split('');
+function buildKeys(){const box=document.getElementById('keys');chars.concat(['BOŞLUK','SİL','TAMAM']).forEach((c,i)=>{let b=document.createElement('button');b.textContent=c;b.onclick=()=>keyPress(c);box.appendChild(b)})}
+function keyPress(c){let x=document.getElementById('searchbox');if(c==='SİL')x.value=x.value.slice(0,-1);else if(c==='BOŞLUK')x.value+=' ';else if(c==='TAMAM'){keyboardOpen=false;document.getElementById('keyboard').style.display='none';toast('Arama metni: '+x.value)}else x.value+=c}
+buildKeys();
+function openKeyboard(){keyboardOpen=true;document.getElementById('keyboard').style.display='block';document.getElementById('searchbox').focus()}
+function handleRemoteKey(k){
+ if(keyboardOpen){if(k==='back'){keyboardOpen=false;document.getElementById('keyboard').style.display='none';return}
+  const buttons=[...document.querySelectorAll('.keys button')];if(k==='right')ki=(ki+1)%buttons.length;if(k==='left')ki=(ki-1+buttons.length)%buttons.length;if(k==='down')ki=(ki+10)%buttons.length;if(k==='up')ki=(ki-10+buttons.length)%buttons.length;buttons.forEach((b,i)=>b.classList.toggle('sel',i===ki));if(k==='ok')keyPress(buttons[ki].textContent);return}
+ if(k==='down')ai=Math.min(apps.length-1,ai+1);
+ if(k==='up')ai=Math.max(0,ai-1);
+ if(k==='left')ci=Math.max(0,ci-1);
+ if(k==='right')ci=Math.min(cats.length-1,ci+1);
+ if(k==='ok')launch();
+ if(k==='search')openKeyboard();
+ if(k==='home'){ci=0;ai=0;selectCat();selectApp()}
+ if(k==='back')toast('Ana ekrandasın.');
+ if(k==='options')toast('Miraç TV • Kumanda menüsü');
+ selectCat();selectApp();
+}
+window.handleRemoteKey=handleRemoteKey;
+function tick(){const d=new Date();const time=d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});const date=d.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});document.getElementById('clock').textContent=time;document.getElementById('date').textContent=date;document.getElementById('topdate').textContent=date;document.getElementById('toptime').textContent=time}
+tick();setInterval(tick,1000);
+document.querySelectorAll('.app').forEach((a,i)=>a.addEventListener('click',()=>{ai=i;selectApp();launch()}));
+</script></body></html>
