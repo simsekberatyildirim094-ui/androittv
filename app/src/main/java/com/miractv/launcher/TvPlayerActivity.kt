@@ -133,7 +133,6 @@ class TvPlayerActivity : Activity() {
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15_000)
             .setReadTimeoutMs(20_000)
-            .setDefaultRequestProperties(mapOf("Referer" to "https://www.tv8.com.tr/"))
 
         player = ExoPlayer.Builder(this)
             .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory))
