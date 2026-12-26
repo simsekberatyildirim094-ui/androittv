@@ -1,8 +1,10 @@
-name: Build Miraç TV APK
+name: Build Miraç TV and Miraç Mouse APKs
 
 on:
   workflow_dispatch:
   push:
+    branches: [ main, master, "feature/**" ]
+  pull_request:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
@@ -25,12 +27,19 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Build both debug APKs
+        run: gradle :app:assembleDebug :miracmouse:assembleDebug --no-daemon --stacktrace
 
-      - name: Upload APK
+      - name: Upload Miraç TV APK
         uses: actions/upload-artifact@v4
         with:
-          name: MiracTV-1.2-debug-apk
+          name: MiracTV-1.3-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Upload Miraç Mouse APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MiracMouse-1.0-debug-apk
+          path: miracmouse/build/outputs/apk/debug/miracmouse-debug.apk
           if-no-files-found: error

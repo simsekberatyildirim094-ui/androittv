@@ -1,45 +1,29 @@
-# Miraç TV 1.2 — güncellenmiş kaynak
+# Miraç TV 1.3 — geliştirme sürümü
 
-Bu proje OPPO A60 üzerinde yatay çalışan Android TV arayüzüdür. Android tarafı Kotlin, ana arayüz ise Android WebView içinde çalışan HTML/CSS/JavaScript'tir.
+OPPO A60 için yatay Android TV arayüzü. Canlı TV menüsü 33 kanal içerir ve seçimler WebView/kanal web sayfası yerine uygulama içindeki Media3/ExoPlayer HLS oynatıcısına yönlendirilir.
 
-## 1.2 sürümünde yapılan düzeltmeler
-- Canlı TV / uzun uygulama listelerinde dikey kaydırma açıldı; liste artık içerik alanı içinde kayar.
-- Seçili öğe, aşağı/yukarı gezinirken otomatik görünür alana alınır.
-- Kumanda ile üst kategori çubuğuna çıkış eklendi: listedeki ilk öğedeyken Yukarı, üst menüye taşır.
-- Üst menüde X ile seçili kategoriye girilir; aşağı ile listeye geçilir.
-- Sol analog imleç kontrolü ve X ile tıklama mevcut davranışı korunarak bırakıldı.
-- Kanal sayfası yüklenemez veya HTTP hatası verirse uygulama 20 saniyelik bekleme sınırı ve hata mesajıyla ana ekrana döner.
-- Kanal sayfaları açılırken AndroidTV JavaScript köprüsü kaldırılır; ana uygulamaya dönünce tekrar eklenir.
-- Sürüm 1.2 / versionCode 3 olarak güncellendi.
-- GitHub Actions için tek derleme iş akışı bırakıldı; Gradle 8.9 ve Java 17 açıkça kuruluyor.
+## Canlı TV kanalları
+TRT 1, TRT 2, TRT Haber, TRT Spor, TRT Spor Yıldız, TRT Belgesel, TRT Çocuk, TRT Müzik, TRT Türk, TRT Avaz, TRT Kurdî, TRT Arabi, TRT World, TV8, ATV, Show TV, Kanal D, Star TV, NOW, A Haber, NTV, CNN Türk, Habertürk, Haber Global, 24 TV, Bloomberg HT, A Spor, Kanal 7, Beyaz TV, 360, teve2, DMAX ve TLC.
+
+## 1.3 güncellemeleri
+- Canlı TV seçimi yerel Media3/ExoPlayer oynatıcısını açar; kanal sayfaları WebView içinde gösterilmez.
+- 33 kanal için HLS adresleri eklendi; yayıncı/CDN adresleri değişebilir, coğrafi/ağ kısıtlamaları olabilir.
+- TV8 için yayıncı canlı sayfasından HLS adresi çözümleme denenir; çözümleme başarısızsa listelenen CDN adresi yedek olarak kullanılır.
+- Oynatıcıda yükleniyor/hata durumu, tam ekran görüntü, oynat/duraklat ve kanal yukarı/aşağı kontrolleri vardır.
+- PS3 benzeri gamepad/joystick analog hareketi için hem SOURCE_JOYSTICK hem SOURCE_GAMEPAD olayları dinlenir.
+- Sürüm 1.3 / versionCode 4.
 
 ## Kumanda
-- Sol analog: ekrandaki fare imlecini hareket ettirir.
-- X / A / Enter: seç veya tıkla.
+- Miraç TV ana ekranında sol analog: imleç hareketi.
+- X / A / Enter: seç / tıkla.
 - O / B: geri.
 - △ / Y: ana menü.
-- Select: klavye paneli.
-- Yön tuşları: listede gezinme; ilk öğedeyken Yukarı ile üst kategori menüsüne geçiş.
+- Canlı TV oynatıcısında yukarı/aşağı: sonraki/önceki kanal; X/A: oynat/duraklat; O/B: çık.
 
-## Canlı TV konusunda önemli sınır
-Mevcut kanal kataloğundaki bağlantılar yayıncıların resmî web sayfalarıdır. Bu sürüm, yayıncıların doğrudan ve herkese açık HLS yayın adreslerine sahip olduğumuzu varsaymaz; yayın sayfalarını WebView içinde açar. Bu nedenle bazı yayıncıların sayfası OPPO A60/WebView üzerinde video oynatmayı engelleyebilir veya takılabilir.
+## Önemli sınırlar
+- Bu HLS adresleri herkese açık kanal listelerinde bulunan CDN uç noktalarından derlenmiştir; tüm kanalların yayıncı tarafından uygulama içinde kullanılmasına açık olduğuna dair ayrı bir lisans teyidi alınmış değildir. Yayıncıların kullanım koşulları ve erişim kısıtları geçerlidir.
+- Kod deposunda adres bulunması, yayının şu anda erişilebilir veya OPPO A60 üzerinde test edilmiş olduğu anlamına gelmez. Her kanal cihazda tek tek doğrulanmalıdır.
+- Android, normal bir uygulamanın başka uygulamaların üzerinde sistem genelinde fare imleci/tıklaması enjekte etmesine izin vermez. Analog fare davranışı Miraç TV'nin kendi arayüzü içindir. Prime Video/Disney+ içinde gerçek sistem geneli fare için ayrı erişilebilirlik servisi ve kullanıcının Android ayarlarından izin vermesi gerekir; bu sürüm bunu henüz sağlamaz.
 
-Bu güncelleme sayfa yüklenme hatalarında uygulamanın kilitli kalmasını önlemeye çalışır; **TV8 dahil bütün kanalların canlı yayınını çalışır hale getirdiği iddia edilmemektedir.** Bunun için yayıncının herkese açık, yasal olarak kullanılmasına izin verilen doğrudan yayın adresi veya resmî API gerekir. DRM, oturum veya erişim kısıtlamaları aşılmaz. Uygulamaya gerçek yerel HLS oynatıcı eklemek, doğrulanmış yayın adresleri sağlandığında sonraki aşamadır.
-
-## APK oluşturma (GitHub Actions)
-1. ZIP'i aç.
-2. `androittv-main` klasörünün **içindekileri** GitHub deposunun ana dizinine yükle. `app`, `.github`, `build.gradle`, `settings.gradle` aynı seviyede olmalı.
-3. GitHub'da `.github/workflows/android.yml` dosyasının gerçekten depoda bulunduğunu kontrol et. Gizli `.github` klasörü tarayıcı yüklemesinde atlanırsa workflow çalışmaz; bu klasörü GitHub web arayüzünde dosya oluşturma yoluyla ekle veya GitHub Desktop kullan.
-4. GitHub > Actions > **Build Miraç TV APK** > Run workflow.
-5. Başarılı işlemden sonra `MiracTV-1.2-debug-apk` artifact'ini indirip içindeki APK'yı OPPO A60'a kur.
-
-## Teknik
-- applicationId: `com.miractv.launcher`
-- versionCode: `3`
-- versionName: `1.2`
-- compileSdk: 35
-- minSdk: 23
-- Java/Kotlin target: 17
-- Android Gradle Plugin: 8.7.3
-- Kotlin plugin: 2.0.21
-- Gradle: 8.9
+## APK derleme
+GitHub > Actions > Build Miraç TV APK workflow'unu çalıştır. Başarılı derleme sonunda MiracTV-1.3-debug-apk artifact'ini indir.
