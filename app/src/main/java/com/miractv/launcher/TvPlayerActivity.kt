@@ -73,6 +73,8 @@ class TvPlayerActivity : Activity() {
     private var currentIndex = 0
     private var loading = false
     private val resolverExecutor = Executors.newSingleThreadExecutor()
+    private val uiHandler = Handler(Looper.getMainLooper())
+    private val hideTitleRunnable = Runnable { if (::titleView.isInitialized) titleView.visibility = View.GONE }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -90,11 +92,11 @@ class TvPlayerActivity : Activity() {
 
         val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         playerView = PlayerView(this).apply {
-            useController = true
-            controllerAutoShow = true
+            useController = false
             resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
             setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS)
         }
+        playerView.setOnClickListener { showTitleTemporarily() }
         root.addView(playerView, FrameLayout.LayoutParams(-1, -1))
 
         titleView = TextView(this).apply {
@@ -102,6 +104,7 @@ class TvPlayerActivity : Activity() {
             textSize = 18f
             setPadding(24, 18, 24, 18)
             setBackgroundColor(0x99000000.toInt())
+            visibility = View.GONE
         }
         root.addView(titleView, FrameLayout.LayoutParams(-1, FrameLayout.LayoutParams.WRAP_CONTENT))
 
@@ -153,6 +156,7 @@ class TvPlayerActivity : Activity() {
         currentIndex = (index + channels.size) % channels.size
         val channel = channels[currentIndex]
         titleView.text = "${currentIndex + 1}/${channels.size}  •  ${channel.name}     •     ▲ / ▼ Kanal değiştir     •     O Geri"
+        showTitleTemporarily()
         showStatus(if (channel.name == "TV8") "TV8 resmî yayını bulunuyor…" else "${channel.name} yükleniyor…")
         loading = true
 
@@ -216,6 +220,12 @@ class TvPlayerActivity : Activity() {
         hideStatus()
     }
 
+    private fun showTitleTemporarily() {
+        titleView.visibility = View.VISIBLE
+        uiHandler.removeCallbacks(hideTitleRunnable)
+        uiHandler.postDelayed(hideTitleRunnable, 3_500L)
+    }
+
     private fun showStatus(message: String) {
         statusView.text = message
         statusView.visibility = View.VISIBLE
@@ -226,6 +236,7 @@ class TvPlayerActivity : Activity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        showTitleTemporarily()
         when (keyCode) {
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> {
                 playChannel(currentIndex - 1)
@@ -248,6 +259,7 @@ class TvPlayerActivity : Activity() {
     }
 
     override fun onDestroy() {
+        uiHandler.removeCallbacks(hideTitleRunnable)
         playerView.player = null
         player?.release()
         player = null
