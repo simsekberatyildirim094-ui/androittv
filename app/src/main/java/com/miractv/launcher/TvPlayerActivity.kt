@@ -56,13 +56,10 @@ class TvPlayerActivity : Activity() {
         Channel("NTV", "https://dogus.daioncdn.net/ntv/ntv.m3u8?app=ntv_web", listOf("https://dogus-live.daioncdn.net/ntv/ntv.m3u8")),
         Channel("CNN Türk", "https://live.duhnet.tv/S2/HLS_LIVE/cnnturknp/playlist.m3u8", listOf("https://live.duhnet.tv/S2/HLS_LIVE/cnnturknp/track_4_1000/playlist.m3u8")),
         Channel("Habertürk", "https://ciner.daioncdn.net/haberturktv/haberturktv.m3u8", listOf("https://ciner-live.daioncdn.net/haberturktv/haberturktv.m3u8")),
-        Channel("Haber Global", "https://tv.ensonhaber.com/tv/tr/haberglobal/index.m3u8", listOf("https://stream2.filbox.com.tr/live/7d6b0f92687edd8eb008a8b4f223f1d0/72/index.m3u8")),
-        Channel("24 TV", "https://turkmedya-live.ercdn.net/tv24/tv24.m3u8", listOf("https://turkmedya-live.ercdn.net/tv24/tv24_720p.m3u8", "https://mn-nl.mncdn.com/kanal24/smil:kanal24.smil/chunklist_b896000.m3u8")),
         Channel("Bloomberg HT", "https://ciner.daioncdn.net/bloomberght/bloomberght.m3u8", listOf("https://bloomberght-live.daioncdn.net/bloomberght/bloomberght.m3u8")),
         Channel("A Spor", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8", listOf("https://trkvz-live.daioncdn.net/aspor/aspor.m3u8")),
         Channel("Kanal 7", "https://kanal7-live.daioncdn.net/kanal7/kanal7.m3u8", listOf("https://kanal7-live.daioncdn.net/kanal7/kanal7_1080p.m3u8", "https://live.kanal7.com/live/kanal7LiveDesktop/index.m3u8")),
         Channel("Beyaz TV", "https://beyaztv-live.daioncdn.net/beyaztv/beyaztv.m3u8"),
-        Channel("360", "https://turkmedya-live.ercdn.net/tv360/tv360.m3u8", listOf("https://tv.ensonhaber.com/tv/tr/360tv/index.m3u8")),
         Channel("teve2", "https://live.duhnet.tv/S2/HLS_LIVE/teve2np/track_4_1000/playlist.m3u8"),
         Channel("DMAX", "https://dogus.daioncdn.net/dmax/dmax_720p.m3u8"),
         Channel("TLC", "https://dogus.daioncdn.net/tlc/tlc_720p.m3u8", listOf("https://dogus-live.daioncdn.net/tlc/tlc_720p.m3u8", "https://dogus-live.daioncdn.net/tlc/playlist.m3u8"))
