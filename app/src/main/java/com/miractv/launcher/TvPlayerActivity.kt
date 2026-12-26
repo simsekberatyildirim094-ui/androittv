@@ -1,0 +1,225 @@
+package com.miractv.launcher
+
+import android.app.Activity
+import android.graphics.Color
+import android.os.Bundle
+import android.view.KeyEvent
+import android.view.View
+import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.PlayerView
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
+
+class TvPlayerActivity : Activity() {
+    companion object {
+        const val EXTRA_URL = "channel_url"
+        const val EXTRA_NAME = "channel_name"
+    }
+
+    private data class Channel(val name: String, val url: String)
+
+    private val channels = listOf(
+        Channel("TV8", "https://www.tv8.com.tr/canli-yayin"),
+        Channel("TRT 1", "https://tv-trt1.medya.trt.com.tr/master.m3u8"),
+        Channel("TRT 2", "https://tv-trt2.medya.trt.com.tr/master.m3u8"),
+        Channel("TRT Haber", "https://tv-trthaber.medya.trt.com.tr/master.m3u8"),
+        Channel("TRT Spor", "https://tv-trtspor.medya.trt.com.tr/master.m3u8"),
+        Channel("TRT Belgesel", "https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8"),
+        Channel("TRT Çocuk", "https://tv-trtcocuk.medya.trt.com.tr/master.m3u8")
+    )
+
+    private lateinit var playerView: PlayerView
+    private lateinit var statusView: TextView
+    private lateinit var titleView: TextView
+    private var player: ExoPlayer? = null
+    private var currentIndex = 0
+    private var loading = false
+    private val resolverExecutor = Executors.newSingleThreadExecutor()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = (
+            View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            )
+
+        val requestedUrl = intent.getStringExtra(EXTRA_URL).orEmpty()
+        val requestedName = intent.getStringExtra(EXTRA_NAME).orEmpty()
+        currentIndex = channels.indexOfFirst { it.url == requestedUrl || it.name.equals(requestedName, true) }
+            .let { if (it >= 0) it else 0 }
+
+        val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+        playerView = PlayerView(this).apply {
+            useController = true
+            controllerAutoShow = true
+            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+            setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS)
+        }
+        root.addView(playerView, FrameLayout.LayoutParams(-1, -1))
+
+        titleView = TextView(this).apply {
+            setTextColor(Color.WHITE)
+            textSize = 18f
+            setPadding(24, 18, 24, 18)
+            setBackgroundColor(0x99000000.toInt())
+        }
+        root.addView(titleView, FrameLayout.LayoutParams(-1, FrameLayout.LayoutParams.WRAP_CONTENT))
+
+        statusView = TextView(this).apply {
+            setTextColor(Color.WHITE)
+            textSize = 15f
+            setPadding(24, 12, 24, 12)
+            setBackgroundColor(0xCC101820.toInt())
+            visibility = View.GONE
+        }
+        val statusParams = FrameLayout.LayoutParams(-1, FrameLayout.LayoutParams.WRAP_CONTENT).apply {
+            gravity = android.view.Gravity.BOTTOM
+        }
+        root.addView(statusView, statusParams)
+        setContentView(root)
+
+        initializePlayer()
+        playChannel(currentIndex)
+    }
+
+    private fun initializePlayer() {
+        val dataSourceFactory = DefaultHttpDataSource.Factory()
+            .setUserAgent("Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
+            .setAllowCrossProtocolRedirects(true)
+            .setConnectTimeoutMs(15_000)
+            .setReadTimeoutMs(20_000)
+            .setDefaultRequestProperties(mapOf("Referer" to "https://www.tv8.com.tr/"))
+
+        player = ExoPlayer.Builder(this)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory))
+            .build().also { exo ->
+                playerView.player = exo
+                exo.addListener(object : Player.Listener {
+                    override fun onPlaybackStateChanged(playbackState: Int) {
+                        if (playbackState == Player.STATE_BUFFERING) showStatus("Yayın yükleniyor…")
+                        if (playbackState == Player.STATE_READY) hideStatus()
+                        if (playbackState == Player.STATE_ENDED) showStatus("Yayın sona erdi.")
+                    }
+
+                    override fun onPlayerError(error: PlaybackException) {
+                        showStatus("Bu kanal şu anda oynatılamıyor. O / Geri ile kanal listesine dön.")
+                    }
+                })
+            }
+    }
+
+    private fun playChannel(index: Int) {
+        if (loading || channels.isEmpty()) return
+        currentIndex = (index + channels.size) % channels.size
+        val channel = channels[currentIndex]
+        titleView.text = "${channel.name}     •     ▲ / ▼ Kanal değiştir     •     O Geri"
+        showStatus(if (channel.name == "TV8") "TV8 resmî yayını bulunuyor…" else "${channel.name} yükleniyor…")
+        loading = true
+
+        if (channel.name == "TV8") {
+            resolverExecutor.execute {
+                val streamUrl = resolveTv8Stream()
+                runOnUiThread {
+                    loading = false
+                    if (isFinishing) return@runOnUiThread
+                    if (streamUrl.isNullOrBlank()) {
+                        showStatus("TV8'in resmî yayın adresi alınamadı. Biraz sonra tekrar deneyin.")
+                    } else {
+                        startPlayback(streamUrl, channel.name)
+                    }
+                }
+            }
+        } else {
+            loading = false
+            startPlayback(channel.url, channel.name)
+        }
+    }
+
+    private fun resolveTv8Stream(): String? {
+        var connection: HttpURLConnection? = null
+        return try {
+            connection = (URL("https://www.tv8.com.tr/canli-yayin").openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 12_000
+                readTimeout = 12_000
+                instanceFollowRedirects = true
+                setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
+                setRequestProperty("Accept", "text/html,application/xhtml+xml")
+            }
+            val html = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val pattern = Regex("""var\s+videoUrl\s*=\s*["'](https?://[^"']+?\.m3u8[^"']*)["']""")
+            pattern.find(html)?.groupValues?.getOrNull(1)
+        } catch (_: Exception) {
+            null
+        } finally {
+            connection?.disconnect()
+        }
+    }
+
+    private fun startPlayback(url: String, channelName: String) {
+        val exo = player ?: return
+        val item = MediaItem.Builder()
+            .setUri(url)
+            .setMimeType(MimeTypes.APPLICATION_M3U8)
+            .setMediaMetadata(MediaMetadata.Builder().setTitle(channelName).build())
+            .build()
+        exo.stop()
+        exo.setMediaItem(item)
+        exo.prepare()
+        exo.playWhenReady = true
+        hideStatus()
+    }
+
+    private fun showStatus(message: String) {
+        statusView.text = message
+        statusView.visibility = View.VISIBLE
+    }
+
+    private fun hideStatus() {
+        statusView.visibility = View.GONE
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> {
+                playChannel(currentIndex - 1)
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> {
+                playChannel(currentIndex + 1)
+                return true
+            }
+            KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_BUTTON_B -> {
+                finish()
+                return true
+            }
+            KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                player?.let { if (it.isPlaying) it.pause() else it.play() }
+                return true
+            }
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onDestroy() {
+        playerView.player = null
+        player?.release()
+        player = null
+        resolverExecutor.shutdownNow()
+        super.onDestroy()
+    }
+}
