@@ -31,13 +31,19 @@ class TvPlayerActivity : Activity() {
     private data class Channel(val name: String, val url: String)
 
     private val channels = listOf(
-        Channel("TV8", "https://www.tv8.com.tr/canli-yayin"),
         Channel("TRT 1", "https://tv-trt1.medya.trt.com.tr/master.m3u8"),
         Channel("TRT 2", "https://tv-trt2.medya.trt.com.tr/master.m3u8"),
         Channel("TRT Haber", "https://tv-trthaber.medya.trt.com.tr/master.m3u8"),
-        Channel("TRT Spor", "https://tv-trtspor.medya.trt.com.tr/master.m3u8"),
-        Channel("TRT Belgesel", "https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8"),
-        Channel("TRT Çocuk", "https://tv-trtcocuk.medya.trt.com.tr/master.m3u8")
+        Channel("TRT Spor", "https://tv-trtspor1.medya.trt.com.tr/master.m3u8"),
+        Channel("TRT Spor Yıldız", "https://tv-trtspor2.medya.trt.com.tr/master.m3u8"),
+        Channel("TRT Belgesel", "https://tv-trtbelgesel.live.trt.com.tr/master.m3u8"),
+        Channel("TRT Çocuk", "https://tv-trtcocuk.live.trt.com.tr/master.m3u8"),
+        Channel("TRT Müzik", "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8"),
+        Channel("TRT Türk", "https://tv-trtturk.medya.trt.com.tr/master.m3u8"),
+        Channel("TRT Avaz", "https://tv-trtavaz.medya.trt.com.tr/master.m3u8"),
+        Channel("TRT Kurdî", "https://tv-trtkurdi.medya.trt.com.tr/master.m3u8"),
+        Channel("TRT Arabi", "https://tv-trtarabi.live.trt.com.tr/master_1080.m3u8"),
+        Channel("TV8", "https://www.tv8.com.tr/canli-yayin")
     )
 
     private lateinit var playerView: PlayerView
