@@ -138,7 +138,7 @@ categories.forEach((c,i)=>c.addEventListener('click',()=>{selectCategory(i);focu
 function activate(){
  const item=currentItems[ai];if(!item)return;
  if(item.pkg){AndroidTV.launchApp(item.pkg);return}
- if(item.url){AndroidTV.openChannel(item.url);return}
+ if(item.url){AndroidTV.openChannel(item.url,item.name);return}
  if(item.action==='all'){AndroidTV.showAllApps();return}
  if(item.action==='controls'){toast('Sol analog: fare · X: seç/tıkla · O: geri · △: ana ekran');return}
  if(item.action==='about'){toast('Miraç TV 1.2 · OPPO A60 için');return}
