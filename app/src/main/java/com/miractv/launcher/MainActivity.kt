@@ -162,27 +162,21 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun openChannel(url: String) {
+        fun openChannel(url: String, channelName: String) {
             runOnUiThread {
                 try {
                     val uri = Uri.parse(url)
-                    val host = uri.host?.lowercase() ?: ""
-                    val allowed = officialHosts.any { host == it || host.endsWith(".$it") }
-                    if (uri.scheme != "https" || !allowed) {
-                        Toast.makeText(this@MainActivity, "Yalnızca listedeki resmî kanal sayfaları açılabilir.", Toast.LENGTH_LONG).show()
+                    if (uri.scheme != "https") {
+                        Toast.makeText(this@MainActivity, "Güvenli kanal adresi gerekli.", Toast.LENGTH_SHORT).show()
                         return@runOnUiThread
                     }
-                    web.removeJavascriptInterface("AndroidTV")
-                    web.loadUrl(uri.toString())
-                    channelTimeout?.let { mainHandler.removeCallbacks(it) }
-                    channelTimeout = Runnable {
-                        if (web.url?.startsWith("file:///android_asset/index.html") != true) {
-                            returnToLauncher("Kanal 20 saniyede yüklenemedi. Yayıncı sayfası cihazda desteklenmiyor olabilir.")
-                        }
+                    val intent = Intent(this@MainActivity, TvPlayerActivity::class.java).apply {
+                        putExtra(TvPlayerActivity.EXTRA_URL, url)
+                        putExtra(TvPlayerActivity.EXTRA_NAME, channelName)
                     }
-                    mainHandler.postDelayed(channelTimeout!!, 20_000L)
+                    startActivity(intent)
                 } catch (_: Exception) {
-                    Toast.makeText(this@MainActivity, "Kanal sayfası açılamadı.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@MainActivity, "Canlı TV oynatıcısı açılamadı.", Toast.LENGTH_SHORT).show()
                 }
             }
         }
