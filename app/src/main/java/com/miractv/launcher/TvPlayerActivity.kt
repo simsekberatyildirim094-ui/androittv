@@ -28,12 +28,12 @@ class TvPlayerActivity : Activity() {
         const val EXTRA_NAME = "channel_name"
     }
 
-    private data class Channel(val name: String, val url: String)
+    private data class Channel(val name: String, val url: String, val fallbacks: List<String> = emptyList())
 
     private val channels = listOf(
         Channel("TRT 1", "https://tv-trt1.medya.trt.com.tr/master_720.m3u8"),
         Channel("TRT 2", "https://tv-trt2.medya.trt.com.tr/master_720.m3u8"),
-        Channel("TRT Haber", "https://tv-trthaber.medya.trt.com.tr/master_720.m3u8"),
+        Channel("TRT Haber", "https://tv-trthaber.medya.trt.com.tr/master_720.m3u8", listOf("https://tv-trthaber.medya.trt.com.tr/master.m3u8")),
         Channel("TRT Spor", "https://tv-trtspor1.medya.trt.com.tr/master_720.m3u8"),
         Channel("TRT Spor Yıldız", "https://tv-trtspor2.medya.trt.com.tr/master_720.m3u8"),
         Channel("TRT Belgesel", "https://tv-trtbelgesel.medya.trt.com.tr/master_720.m3u8"),
@@ -45,25 +45,25 @@ class TvPlayerActivity : Activity() {
         Channel("TRT Arabi", "https://tv-trtarabi.medya.trt.com.tr/master_720.m3u8"),
         Channel("TRT World", "https://tv-trtworld.medya.trt.com.tr/master.m3u8"),
         Channel("TV8", "https://tv8-live.daioncdn.net/tv8/tv8.m3u8"),
-        Channel("ATV", "https://trkvz-live.daioncdn.net/atv/atv.m3u8"),
+        Channel("ATV", "https://trkvz-live.daioncdn.net/atv/atv.m3u8", listOf("https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv.m3u8")),
         Channel("Show TV", "https://ciner-live.daioncdn.net/showtv/showtv.m3u8"),
-        Channel("Kanal D", "https://demiroren-live.daioncdn.net/kanald/kanald.m3u8"),
-        Channel("Star TV", "https://dogus-live.daioncdn.net/startv/playlist.m3u8"),
+        Channel("Kanal D", "https://demiroren-live.daioncdn.net/kanald/kanald.m3u8", listOf("https://live.duhnet.tv/S2/HLS_LIVE/kanalddainp/track_4_1250/playlist.m3u8", "https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3")),
+        Channel("Star TV", "https://dogus-live.daioncdn.net/startv/playlist.m3u8", listOf("https://dogus-live.daioncdn.net/startv/startv.m3u8")),
         Channel("NOW", "https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv.m3u8"),
         Channel("A Haber", "https://trkvz-live.ercdn.net/ahaberhd/ahaberhd.m3u8"),
-        Channel("NTV", "https://dogus-live.daioncdn.net/ntv/playlist.m3u8"),
-        Channel("CNN Türk", "https://live.duhnet.tv/S2/HLS_LIVE/cnnturknp/playlist.m3u8"),
+        Channel("NTV", "https://dogus-live.daioncdn.net/ntv/playlist.m3u8", listOf("https://dogus-live.daioncdn.net/ntv/ntv.m3u8")),
+        Channel("CNN Türk", "https://live.duhnet.tv/S2/HLS_LIVE/cnnturknp/playlist.m3u8", listOf("https://live.duhnet.tv/S2/HLS_LIVE/cnnturknp/track_4_1000/playlist.m3u8")),
         Channel("Habertürk", "https://ciner-live.daioncdn.net/haberturktv/haberturktv.m3u8"),
-        Channel("Haber Global", "https://tv.ensonhaber.com/tv/tr/haberglobal/index.m3u8"),
-        Channel("24 TV", "https://turkmedya-live.ercdn.net/tv24/tv24.m3u8"),
-        Channel("Bloomberg HT", "https://bloomberght-live.daioncdn.net/bloomberght/bloomberght.m3u8"),
+        Channel("Haber Global", "https://tv.ensonhaber.com/tv/tr/haberglobal/index.m3u8", listOf("https://stream2.filbox.com.tr/live/7d6b0f92687edd8eb008a8b4f223f1d0/72/index.m3u8")),
+        Channel("24 TV", "https://turkmedya-live.ercdn.net/tv24/tv24.m3u8", listOf("https://turkmedya-live.ercdn.net/tv24/tv24_720p.m3u8", "https://mn-nl.mncdn.com/kanal24/smil:kanal24.smil/chunklist_b896000.m3u8")),
+        Channel("Bloomberg HT", "https://bloomberght-live.daioncdn.net/bloomberght/bloomberght.m3u8", listOf("https://tv.ensonhaber.com/tv/tr/bloomberght/index.m3u8")),
         Channel("A Spor", "https://trkvz-live.daioncdn.net/aspor/aspor.m3u8"),
-        Channel("Kanal 7", "https://live.kanal7.com/live/kanal7LiveDesktop/index.m3u8"),
+        Channel("Kanal 7", "https://live.kanal7.com/live/kanal7LiveDesktop/index.m3u8", listOf("https://kanal7-live.daioncdn.net/kanal7/kanal7_1080p.m3u8")),
         Channel("Beyaz TV", "https://beyaztv-live.daioncdn.net/beyaztv/beyaztv.m3u8"),
-        Channel("360", "https://turkmedya-live.ercdn.net/tv360/tv360.m3u8"),
+        Channel("360", "https://turkmedya-live.ercdn.net/tv360/tv360.m3u8", listOf("https://tv.ensonhaber.com/tv/tr/360tv/index.m3u8")),
         Channel("teve2", "https://demiroren-live.daioncdn.net/teve2/teve2.m3u8"),
         Channel("DMAX", "https://dogus-live.daioncdn.net/dmax/dmax.m3u8"),
-        Channel("TLC", "https://dogus-live.daioncdn.net/tlc/tlc.m3u8")
+        Channel("TLC", "https://dogus-live.daioncdn.net/tlc/tlc.m3u8", listOf("https://dogus-live.daioncdn.net/tlc/tlc_720p.m3u8", "https://dogus-live.daioncdn.net/tlc/playlist.m3u8"))
     )
 
     private lateinit var playerView: PlayerView
@@ -72,6 +72,8 @@ class TvPlayerActivity : Activity() {
     private var player: ExoPlayer? = null
     private var currentIndex = 0
     private var loading = false
+    private var streamCandidates: List<String> = emptyList()
+    private var streamAttempt = 0
     private val resolverExecutor = Executors.newSingleThreadExecutor()
     private val uiHandler = Handler(Looper.getMainLooper())
     private val hideTitleRunnable = Runnable { if (::titleView.isInitialized) titleView.visibility = View.GONE }
@@ -145,7 +147,13 @@ class TvPlayerActivity : Activity() {
                     }
 
                     override fun onPlayerError(error: PlaybackException) {
-                        showStatus("Bu kanal şu anda oynatılamıyor. O / Geri ile kanal listesine dön.")
+                        if (streamAttempt + 1 < streamCandidates.size) {
+                            streamAttempt++
+                            showStatus("Alternatif yayın adresi deneniyor (${streamAttempt + 1}/${streamCandidates.size})…")
+                            startPlayback(streamCandidates[streamAttempt], channels[currentIndex].name)
+                        } else {
+                            showStatus("Bu kanalın yayın adresleri yanıt vermedi. Başka kanal deneyin.")
+                        }
                     }
                 })
             }
@@ -156,33 +164,16 @@ class TvPlayerActivity : Activity() {
         currentIndex = (index + channels.size) % channels.size
         val channel = channels[currentIndex]
         titleView.text = "${currentIndex + 1}/${channels.size}  •  ${channel.name}     •     ▲ / ▼ Kanal değiştir     •     O Geri"
+        streamCandidates = (listOf(channel.url) + channel.fallbacks).distinct()
+        streamAttempt = 0
         showTitleTemporarily()
-        showStatus(if (channel.name == "TV8") "TV8 resmî yayını bulunuyor…" else "${channel.name} yükleniyor…")
-        loading = true
-
+        showStatus("${channel.name} yükleniyor…")
+        loading = false
         if (channel.url.isBlank()) {
-            loading = false
-            showStatus("${channel.name} için doğrulanmış doğrudan yayın adresi henüz yok. Bu kanal web sayfası açılarak taklit edilmeyecek.")
+            showStatus("${channel.name} için yayın adresi bulunamadı.")
             return
         }
-
-        if (channel.name == "TV8") {
-            resolverExecutor.execute {
-                val streamUrl = resolveTv8Stream()
-                runOnUiThread {
-                    loading = false
-                    if (isFinishing) return@runOnUiThread
-                    if (streamUrl.isNullOrBlank()) {
-                        showStatus("TV8'in resmî yayın adresi alınamadı. Biraz sonra tekrar deneyin.")
-                    } else {
-                        startPlayback(streamUrl, channel.name)
-                    }
-                }
-            }
-        } else {
-            loading = false
-            startPlayback(channel.url, channel.name)
-        }
+        startPlayback(streamCandidates[streamAttempt], channel.name)
     }
 
     private fun resolveTv8Stream(): String? {
