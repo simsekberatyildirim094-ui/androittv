@@ -6,6 +6,8 @@ import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -25,6 +27,8 @@ class MainActivity : Activity() {
     private var lastAxisX = 0f
     private var lastAxisY = 0f
     private var lastAxisAt = 0L
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var channelTimeout: Runnable? = null
 
     private val officialHosts = setOf(
         "trt1.com.tr", "atv.com.tr", "showtv.com.tr", "kanald.com.tr",
@@ -56,6 +60,37 @@ class MainActivity : Activity() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val uri = request?.url ?: return false
                 return uri.scheme != "https" && uri.scheme != "http"
+            }
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                channelTimeout?.let { mainHandler.removeCallbacks(it) }
+                channelTimeout = null
+                if (url?.startsWith("file:///android_asset/index.html") == true) {
+                    web.addJavascriptInterface(TvBridge(), "AndroidTV")
+                }
+            }
+
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: android.webkit.WebResourceError?
+            ) {
+                super.onReceivedError(view, request, error)
+                if (request?.isForMainFrame == true && request.url.host != null) {
+                    returnToLauncher("Kanal sayfası yüklenemedi. İnternet veya yayıncı erişimi kontrol edilmeli.")
+                }
+            }
+
+            override fun onReceivedHttpError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                errorResponse: android.webkit.WebResourceResponse?
+            ) {
+                super.onReceivedHttpError(view, request, errorResponse)
+                if (request?.isForMainFrame == true && (errorResponse?.statusCode ?: 200) >= 400) {
+                    returnToLauncher("Yayıncı sayfayı açmadı (HTTP ${errorResponse?.statusCode}).")
+                }
             }
         }
         web.webChromeClient = WebChromeClient()
@@ -137,7 +172,15 @@ class MainActivity : Activity() {
                         Toast.makeText(this@MainActivity, "Yalnızca listedeki resmî kanal sayfaları açılabilir.", Toast.LENGTH_LONG).show()
                         return@runOnUiThread
                     }
+                    web.removeJavascriptInterface("AndroidTV")
                     web.loadUrl(uri.toString())
+                    channelTimeout?.let { mainHandler.removeCallbacks(it) }
+                    channelTimeout = Runnable {
+                        if (web.url?.startsWith("file:///android_asset/index.html") != true) {
+                            returnToLauncher("Kanal 20 saniyede yüklenemedi. Yayıncı sayfası cihazda desteklenmiyor olabilir.")
+                        }
+                    }
+                    mainHandler.postDelayed(channelTimeout!!, 20_000L)
                 } catch (_: Exception) {
                     Toast.makeText(this@MainActivity, "Kanal sayfası açılamadı.", Toast.LENGTH_SHORT).show()
                 }
@@ -149,6 +192,16 @@ class MainActivity : Activity() {
             runOnUiThread {
                 Toast.makeText(this@MainActivity, message.take(160), Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+
+    private fun returnToLauncher(message: String) {
+        runOnUiThread {
+            channelTimeout?.let { mainHandler.removeCallbacks(it) }
+            channelTimeout = null
+            web.stopLoading()
+            web.loadUrl("file:///android_asset/index.html")
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -240,6 +293,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        channelTimeout?.let { mainHandler.removeCallbacks(it) }
+        channelTimeout = null
         if (::web.isInitialized) {
             web.removeJavascriptInterface("AndroidTV")
             web.destroy()

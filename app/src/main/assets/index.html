@@ -17,9 +17,12 @@ header{position:absolute;top:3.5%;left:4%;right:4%;display:flex;justify-content:
 .cat{flex:1;min-width:0;text-align:center;color:#d9e8ff;font-size:clamp(10px,1.1vw,17px);padding:9px 2px;border:2px solid transparent;border-radius:13px;opacity:.88}
 .cat .ico{font-size:clamp(25px,3vw,43px);display:block;margin-bottom:5px;text-shadow:0 0 15px #59baff}
 .cat.active{border-color:#168fff;box-shadow:0 0 12px #008cff,inset 0 0 18px #073a70;background:rgba(0,99,210,.16);opacity:1;transform:scale(1.035)}
-.content{position:absolute;left:8%;top:34%;width:43%;height:48%;overflow:hidden;z-index:3;padding:4px 10px}
+.cat.nav-focus{outline:3px solid #7ceaff;outline-offset:2px;filter:brightness(1.2)}
+.app-list:focus{outline:none}
+.app.selected{scroll-margin:8px}
+.content{position:absolute;left:8%;top:34%;width:43%;height:48%;overflow:hidden;z-index:3;padding:4px 10px;display:flex;flex-direction:column;min-height:0}
 .panel-title{font-size:clamp(17px,1.8vw,26px);font-weight:700;color:#bfe6ff;margin:0 0 12px 8px}
-.app-list{height:calc(100% - 40px);overflow:hidden}
+.app-list{height:auto;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#168fff rgba(0,20,50,.35);padding:2px 5px 12px;scroll-behavior:smooth}
 .app{display:flex;align-items:center;gap:15px;padding:8px 14px;margin:4px 0;font-size:clamp(13px,1.35vw,20px);border:1px solid transparent;border-radius:12px;background:rgba(0,8,24,.35);min-height:45px}
 .app .logo{width:38px;text-align:center;font-weight:bold;font-size:clamp(20px,2.2vw,31px)}
 .app.selected{border:2px solid #168fff;box-shadow:0 0 14px #008cff,inset 0 0 18px rgba(0,128,255,.2);background:rgba(0,75,160,.42);transform:scale(1.012)}
@@ -118,26 +121,27 @@ const catalog={
   {name:'Uygulama bilgisi',icon:'ⓘ',color:'#8bdcff',action:'about'}
  ]}
 };
-let ci=0,ai=0,keyboardOpen=false,ki=0,currentItems=[],pointerX=window.innerWidth/2,pointerY=window.innerHeight/2,pointerMode=false;
+let ci=0,ai=0,keyboardOpen=false,ki=0,currentItems=[],pointerX=window.innerWidth/2,pointerY=window.innerHeight/2,pointerMode=false,focusZone='list';
 const appBox=document.getElementById('apps'),pointer=document.getElementById('pointer');
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',2400)}
 function render(){
- categories.forEach((c,i)=>c.classList.toggle('active',i===ci));
+ categories.forEach((c,i)=>{c.classList.toggle('active',i===ci);c.classList.toggle('nav-focus',focusZone==='categories'&&i===ci)});
  const data=catalog[categories[ci].dataset.cat];currentItems=data.items;
  document.getElementById('panelTitle').textContent=data.title;document.getElementById('panelHint').textContent=data.hint;
  ai=Math.max(0,Math.min(ai,currentItems.length-1));
  appBox.innerHTML='';
  currentItems.forEach((item,i)=>{const el=document.createElement('div');el.className='app'+(i===ai?' selected':'');el.innerHTML=`<span class="logo" style="color:${item.color}"></span><span class="appname"></span><span class="arrow">›</span>`;el.querySelector('.logo').textContent=item.icon;el.querySelector('.appname').textContent=item.name;el.addEventListener('click',()=>{ai=i;render();activate()});appBox.appendChild(el)});
+ const selected=appBox.querySelector('.app.selected');if(selected)selected.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
-function selectCategory(next){ci=Math.max(0,Math.min(categories.length-1,next));ai=0;pointerMode=false;pointer.style.display='none';render()}
-categories.forEach((c,i)=>c.addEventListener('click',()=>selectCategory(i)));
+function selectCategory(next){ci=Math.max(0,Math.min(categories.length-1,next));ai=0;focusZone='categories';pointerMode=false;pointer.style.display='none';render()}
+categories.forEach((c,i)=>c.addEventListener('click',()=>{selectCategory(i);focusZone='list';render()}));
 function activate(){
  const item=currentItems[ai];if(!item)return;
  if(item.pkg){AndroidTV.launchApp(item.pkg);return}
  if(item.url){AndroidTV.openChannel(item.url);return}
  if(item.action==='all'){AndroidTV.showAllApps();return}
  if(item.action==='controls'){toast('Sol analog: fare · X: seç/tıkla · O: geri · △: ana ekran');return}
- if(item.action==='about'){toast('Miraç TV 1.1 · OPPO A60 için');return}
+ if(item.action==='about'){toast('Miraç TV 1.2 · OPPO A60 için');return}
  toast(item.name);
 }
 function openKeyboard(){keyboardOpen=true;document.getElementById('keyboard').style.display='block';document.getElementById('searchbox').focus()}
@@ -150,13 +154,13 @@ function pointerMove(dx,dy){pointerMode=true;pointerX=Math.max(8,Math.min(innerW
 function pointerClick(){const el=document.elementFromPoint(pointerX,pointerY);if(el){el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));}}
 function handleRemoteKey(k){
  if(keyboardOpen){if(k==='back'){closeKeyboard();return}const buttons=[...document.querySelectorAll('.keys button')];if(k==='right')ki=(ki+1)%buttons.length;if(k==='left')ki=(ki-1+buttons.length)%buttons.length;if(k==='down')ki=(ki+10)%buttons.length;if(k==='up')ki=(ki-10+buttons.length)%buttons.length;buttons.forEach((b,i)=>b.classList.toggle('sel',i===ki));if(k==='ok')keyPress(buttons[ki].textContent);return}
- if(k==='left')selectCategory(ci-1);
- else if(k==='right')selectCategory(ci+1);
- else if(k==='down'){pointerMode=false;ai=Math.min(currentItems.length-1,ai+1);render()}
- else if(k==='up'){pointerMode=false;ai=Math.max(0,ai-1);render()}
- else if(k==='ok'){if(pointerMode)pointerClick();else activate()}
+ if(k==='left'){ci=Math.max(0,ci-1);ai=0;pointerMode=false;pointer.style.display='none';render()}
+ else if(k==='right'){ci=Math.min(categories.length-1,ci+1);ai=0;pointerMode=false;pointer.style.display='none';render()}
+ else if(k==='down'){pointerMode=false;if(focusZone==='categories'){focusZone='list';ai=0}else ai=Math.min(currentItems.length-1,ai+1);render()}
+ else if(k==='up'){pointerMode=false;if(focusZone==='list'&&ai===0){focusZone='categories'}else if(focusZone==='list')ai=Math.max(0,ai-1);render()}
+ else if(k==='ok'){if(pointerMode)pointerClick();else if(focusZone==='categories'){focusZone='list';ai=0;render()}else activate()}
  else if(k==='search')openKeyboard();
- else if(k==='home'){ci=0;ai=0;pointerMode=false;pointer.style.display='none';render()}
+ else if(k==='home'){ci=0;ai=0;focusZone='categories';pointerMode=false;pointer.style.display='none';render()}
  else if(k==='back'){toast('Ana ekrandasın.')}
  else if(k==='options')toast('Miraç TV · Kumanda menüsü');
 }
