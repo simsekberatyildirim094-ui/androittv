@@ -43,7 +43,23 @@ class TvPlayerActivity : Activity() {
         Channel("TRT Avaz", "https://tv-trtavaz.medya.trt.com.tr/master.m3u8"),
         Channel("TRT Kurdî", "https://tv-trtkurdi.medya.trt.com.tr/master.m3u8"),
         Channel("TRT Arabi", "https://tv-trtarabi.live.trt.com.tr/master_1080.m3u8"),
-        Channel("TV8", "https://www.tv8.com.tr/canli-yayin")
+        Channel("TV8", "https://www.tv8.com.tr/canli-yayin"),
+        Channel("ATV", ""),
+        Channel("Show TV", ""),
+        Channel("Kanal D", ""),
+        Channel("Star TV", ""),
+        Channel("NOW", ""),
+        Channel("A Haber", ""),
+        Channel("NTV", ""),
+        Channel("CNN Türk", ""),
+        Channel("Habertürk", ""),
+        Channel("Kanal 7", ""),
+        Channel("Beyaz TV", ""),
+        Channel("A Spor", ""),
+        Channel("360", ""),
+        Channel("teve2", ""),
+        Channel("DMAX", ""),
+        Channel("TLC", "")
     )
 
     private lateinit var playerView: PlayerView
@@ -135,6 +151,12 @@ class TvPlayerActivity : Activity() {
         titleView.text = "${channel.name}     •     ▲ / ▼ Kanal değiştir     •     O Geri"
         showStatus(if (channel.name == "TV8") "TV8 resmî yayını bulunuyor…" else "${channel.name} yükleniyor…")
         loading = true
+
+        if (channel.url.isBlank()) {
+            loading = false
+            showStatus("${channel.name} için doğrulanmış doğrudan yayın adresi henüz yok. Bu kanal web sayfası açılarak taklit edilmeyecek.")
+            return
+        }
 
         if (channel.name == "TV8") {
             resolverExecutor.execute {
