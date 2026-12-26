@@ -31,35 +31,39 @@ class TvPlayerActivity : Activity() {
     private data class Channel(val name: String, val url: String)
 
     private val channels = listOf(
-        Channel("TRT 1", "https://tv-trt1.medya.trt.com.tr/master.m3u8"),
-        Channel("TRT 2", "https://tv-trt2.medya.trt.com.tr/master.m3u8"),
-        Channel("TRT Haber", "https://tv-trthaber.medya.trt.com.tr/master.m3u8"),
-        Channel("TRT Spor", "https://tv-trtspor1.medya.trt.com.tr/master.m3u8"),
-        Channel("TRT Spor Yıldız", "https://tv-trtspor2.medya.trt.com.tr/master.m3u8"),
-        Channel("TRT Belgesel", "https://tv-trtbelgesel.live.trt.com.tr/master.m3u8"),
-        Channel("TRT Çocuk", "https://tv-trtcocuk.live.trt.com.tr/master.m3u8"),
-        Channel("TRT Müzik", "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8"),
+        Channel("TRT 1", "https://tv-trt1.medya.trt.com.tr/master_720.m3u8"),
+        Channel("TRT 2", "https://tv-trt2.medya.trt.com.tr/master_720.m3u8"),
+        Channel("TRT Haber", "https://tv-trthaber.medya.trt.com.tr/master_720.m3u8"),
+        Channel("TRT Spor", "https://tv-trtspor1.medya.trt.com.tr/master_720.m3u8"),
+        Channel("TRT Spor Yıldız", "https://tv-trtspor2.medya.trt.com.tr/master_720.m3u8"),
+        Channel("TRT Belgesel", "https://tv-trtbelgesel.medya.trt.com.tr/master_720.m3u8"),
+        Channel("TRT Çocuk", "https://tv-trtcocuk.medya.trt.com.tr/master_720.m3u8"),
+        Channel("TRT Müzik", "https://tv-trtmuzik.medya.trt.com.tr/master_720.m3u8"),
         Channel("TRT Türk", "https://tv-trtturk.medya.trt.com.tr/master.m3u8"),
-        Channel("TRT Avaz", "https://tv-trtavaz.medya.trt.com.tr/master.m3u8"),
-        Channel("TRT Kurdî", "https://tv-trtkurdi.medya.trt.com.tr/master.m3u8"),
-        Channel("TRT Arabi", "https://tv-trtarabi.live.trt.com.tr/master_1080.m3u8"),
-        Channel("TV8", "https://www.tv8.com.tr/canli-yayin"),
-        Channel("ATV", ""),
-        Channel("Show TV", ""),
-        Channel("Kanal D", ""),
-        Channel("Star TV", ""),
-        Channel("NOW", ""),
-        Channel("A Haber", ""),
-        Channel("NTV", ""),
-        Channel("CNN Türk", ""),
-        Channel("Habertürk", ""),
-        Channel("Kanal 7", ""),
-        Channel("Beyaz TV", ""),
-        Channel("A Spor", ""),
-        Channel("360", ""),
-        Channel("teve2", ""),
-        Channel("DMAX", ""),
-        Channel("TLC", "")
+        Channel("TRT Avaz", "https://tv-trtavaz.medya.trt.com.tr/master_720.m3u8"),
+        Channel("TRT Kurdî", "https://tv-trtkurdi.medya.trt.com.tr/master_720.m3u8"),
+        Channel("TRT Arabi", "https://tv-trtarabi.medya.trt.com.tr/master_720.m3u8"),
+        Channel("TRT World", "https://tv-trtworld.medya.trt.com.tr/master.m3u8"),
+        Channel("TV8", "https://tv8-live.daioncdn.net/tv8/tv8.m3u8"),
+        Channel("ATV", "https://trkvz-live.daioncdn.net/atv/atv.m3u8"),
+        Channel("Show TV", "https://ciner-live.daioncdn.net/showtv/showtv.m3u8"),
+        Channel("Kanal D", "https://demiroren-live.daioncdn.net/kanald/kanald.m3u8"),
+        Channel("Star TV", "https://dogus-live.daioncdn.net/startv/playlist.m3u8"),
+        Channel("NOW", "https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv.m3u8"),
+        Channel("A Haber", "https://trkvz-live.ercdn.net/ahaberhd/ahaberhd.m3u8"),
+        Channel("NTV", "https://dogus-live.daioncdn.net/ntv/playlist.m3u8"),
+        Channel("CNN Türk", "https://live.duhnet.tv/S2/HLS_LIVE/cnnturknp/playlist.m3u8"),
+        Channel("Habertürk", "https://ciner-live.daioncdn.net/haberturktv/haberturktv.m3u8"),
+        Channel("Haber Global", "https://tv.ensonhaber.com/tv/tr/haberglobal/index.m3u8"),
+        Channel("24 TV", "https://turkmedya-live.ercdn.net/tv24/tv24.m3u8"),
+        Channel("Bloomberg HT", "https://bloomberght-live.daioncdn.net/bloomberght/bloomberght.m3u8"),
+        Channel("A Spor", "https://trkvz-live.daioncdn.net/aspor/aspor.m3u8"),
+        Channel("Kanal 7", "https://live.kanal7.com/live/kanal7LiveDesktop/index.m3u8"),
+        Channel("Beyaz TV", "https://beyaztv-live.daioncdn.net/beyaztv/beyaztv.m3u8"),
+        Channel("360", "https://turkmedya-live.ercdn.net/tv360/tv360.m3u8"),
+        Channel("teve2", "https://demiroren-live.daioncdn.net/teve2/teve2.m3u8"),
+        Channel("DMAX", "https://dogus-live.daioncdn.net/dmax/dmax.m3u8"),
+        Channel("TLC", "https://dogus-live.daioncdn.net/tlc/tlc.m3u8")
     )
 
     private lateinit var playerView: PlayerView
@@ -148,7 +152,7 @@ class TvPlayerActivity : Activity() {
         if (loading || channels.isEmpty()) return
         currentIndex = (index + channels.size) % channels.size
         val channel = channels[currentIndex]
-        titleView.text = "${channel.name}     •     ▲ / ▼ Kanal değiştir     •     O Geri"
+        titleView.text = "${currentIndex + 1}/${channels.size}  •  ${channel.name}     •     ▲ / ▼ Kanal değiştir     •     O Geri"
         showStatus(if (channel.name == "TV8") "TV8 resmî yayını bulunuyor…" else "${channel.name} yükleniyor…")
         loading = true
 
